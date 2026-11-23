@@ -17,7 +17,9 @@ export default function AppRouter() {
   const businessRoles = currentAdmin?.businessRoles || [];
   const isOwner = currentAdmin?.role === 'owner';
 
-  const homePath = businessRoles.includes('project_manager')
+  const homePath = businessRoles.includes('management')
+  ? '/dashboard-kpi'
+  : businessRoles.includes('project_manager')
     ? '/project'
     : businessRoles.includes('sales')
       ? '/customer'
@@ -25,7 +27,11 @@ export default function AppRouter() {
         ? '/invoice'
         : businessRoles.includes('expert')
           ? '/timesheet'
-          : '/about';
+          : businessRoles.includes('project_team')
+            ? '/expense'
+            : businessRoles.includes('expense_approver')
+              ? '/expense-review'
+              : '/about';
 
   const { state: stateApp, appContextAction } = useAppContext();
   const { app } = appContextAction;

@@ -155,6 +155,24 @@ function Sidebar({ collapsible, isMobile = false }) {
       icon: <SettingOutlined />,
     },
     {
+      key: 'change-control',
+      icon: <FileSyncOutlined />,
+      label: (
+        <Link to="/change-control">
+          Pengajuan dan Persetujuan Perubahan
+        </Link>
+      ),
+    },
+    {
+      key: 'dashboard-kpi',
+      icon: <DashboardOutlined />,
+      label: (
+        <Link to="/dashboard-kpi">
+          Dashboard KPI
+        </Link>
+      ),
+    },
+    {
       key: 'about',
       label: <Link to={'/about'}>{translate('about')}</Link>,
       icon: <ReconciliationOutlined />,
@@ -172,6 +190,8 @@ function Sidebar({ collapsible, isMobile = false }) {
     expense: ['project_team'],
     'expense-review': ['expense_approver'],
     'timesheet-review': ['project_manager'],
+    'change-control': ['project_manager', 'management'],
+    'dashboard-kpi': ['project_manager', 'management', 'finance'],
   };
 
   const ownerMenus = [
