@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import useLanguage from '@/locale/useLanguage';
 import { tagColor } from '@/utils/statusTagColor';
 
+import isInvoiceOverdue from '@/utils/isInvoiceOverdue';
+
 import { useMoney, useDate } from '@/settings';
 import InvoiceDataTableModule from '@/modules/InvoiceModule/InvoiceDataTableModule';
 
@@ -39,9 +41,16 @@ export default function Invoice() {
     {
       title: translate('expired Date'),
       dataIndex: 'expiredDate',
-      render: (date) => {
-        return dayjs(date).format(dateFormat);
-      },
+      render: (date, invoice) => (
+       <span>
+         {date ? dayjs(date).format(dateFormat) : '—'}
+         {isInvoiceOverdue(invoice) && (
+           <Tag color="error" style={{ marginInlineStart: 8 }}>
+             {translate('overdue')}
+           </Tag>
+         )}
+       </span>
+      ),
     },
     {
       title: translate('Total'),

@@ -138,6 +138,11 @@ export default function ReadItem({ config, selectedItem }) {
               {currentErp.paymentStatus && translate(currentErp.paymentStatus)}
             </span>
           ),
+          entity === 'invoice' && isInvoiceOverdue(currentErp) && (
+           <Tag key="overdue" color="error">
+             {translate('overdue')}
+           </Tag>
+          ),
         ]}
         extra={[
           <Button
