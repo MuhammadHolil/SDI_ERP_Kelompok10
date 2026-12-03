@@ -19,7 +19,8 @@ import { generate as uniqueId } from 'shortid';
 
 import { selectCurrentItem } from '@/redux/erp/selectors';
 
-import { DOWNLOAD_BASE_URL } from '@/config/serverApiConfig';
+import downloadPdf from '@/utils/downloadPdf';
+import isInvoiceOverdue from '@/utils/isInvoiceOverdue';
 import { useMoney, useDate } from '@/settings';
 import useMail from '@/hooks/useMail';
 import { useNavigate } from 'react-router-dom';
@@ -138,6 +139,11 @@ export default function ReadItem({ config, selectedItem }) {
               {currentErp.paymentStatus && translate(currentErp.paymentStatus)}
             </span>
           ),
+          entity === 'invoice' && isInvoiceOverdue(currentErp) && (
+           <Tag key="overdue" color="error">
+             {translate('overdue')}
+           </Tag>
+          ),
         ]}
         extra={[
           <Button
@@ -152,10 +158,10 @@ export default function ReadItem({ config, selectedItem }) {
           <Button
             key={`${uniqueId()}`}
             onClick={() => {
-              window.open(
-                `${DOWNLOAD_BASE_URL}${entity}/${entity}-${currentErp._id}.pdf`,
-                '_blank'
-              );
+              downloadPdf({
+                entity,
+                id: currentErp._id,
+              });
             }}
             icon={<FilePdfOutlined />}
           >

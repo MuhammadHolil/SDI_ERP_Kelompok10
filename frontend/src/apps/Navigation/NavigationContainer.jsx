@@ -2,6 +2,9 @@ import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button, Drawer, Layout, Menu } from 'antd';
 
+import { useSelector } from 'react-redux';
+import { selectCurrentAdmin } from '@/redux/auth/selectors';
+
 import { useAppContext } from '@/context/appContext';
 
 import useLanguage from '@/locale/useLanguage';
@@ -39,6 +42,11 @@ export default function Navigation() {
 function Sidebar({ collapsible, isMobile = false }) {
   let location = useLocation();
 
+  const currentAdmin = useSelector(selectCurrentAdmin);
+
+  const businessRoles = currentAdmin?.businessRoles || [];
+  const isOwner = currentAdmin?.role === 'owner';
+
   const { state: stateApp, appContextAction } = useAppContext();
   const { isNavMenuClose } = stateApp;
   const { navMenu } = appContextAction;
@@ -48,16 +56,71 @@ function Sidebar({ collapsible, isMobile = false }) {
   const translate = useLanguage();
   const navigate = useNavigate();
 
-  const items = [
+  const items = [ 
+    
     {
       key: 'dashboard',
       icon: <DashboardOutlined />,
       label: <Link to={'/'}>{translate('dashboard')}</Link>,
     },
+    
+    {
+      key: 'contract',
+      icon: <FileOutlined />,
+      label: <Link to="/contract">Kontrak</Link>,
+    },
+
+    {
+      key: 'expertMaster',
+      icon: <UserOutlined />,
+      label: <Link to="/expert">Tenaga Ahli</Link>,
+    },
+
+    {
+      key: 'masterData',
+      icon: <SettingOutlined />,
+      label: <Link to="/master-data">Master Data</Link>,
+    },
+
+    {
+      key: 'userAccount',
+      icon: <UserOutlined />,
+      label: <Link to="/user-account">Akun Pengguna</Link>,
+    },
+
+    {
+     key: 'expense',
+     icon: <WalletOutlined />,
+     label: <Link to="/expense">Pengeluaran</Link>,
+    },
+    {
+     key: 'expense-review',
+     icon: <FileOutlined />,
+     label: <Link to="/expense-review">Periksa Pengeluaran</Link>,
+    },
+    {
+      key: 'timesheet-review',
+      icon: <FileSyncOutlined />,
+      label: (
+        <Link to="/timesheet-review">
+          Periksa Timesheet
+        </Link>
+      ),
+    },
+    {
+      key: 'timesheet',
+      icon: <UserOutlined />,
+      label: <Link to="/timesheet">Timesheet</Link>,
+    },
     {
       key: 'customer',
       icon: <CustomerServiceOutlined />,
       label: <Link to={'/customer'}>{translate('customers')}</Link>,
+    },
+    {
+      key: 'project',
+      icon: <FileOutlined />,
+      label: <Link to="/project">Proyek</Link>,
     },
 
     {
@@ -92,11 +155,69 @@ function Sidebar({ collapsible, isMobile = false }) {
       icon: <SettingOutlined />,
     },
     {
+      key: 'change-control',
+      icon: <FileSyncOutlined />,
+      label: (
+        <Link to="/change-control">
+          Pengajuan dan Persetujuan Perubahan
+        </Link>
+      ),
+    },
+    {
+      key: 'dashboard-kpi',
+      icon: <DashboardOutlined />,
+      label: (
+        <Link to="/dashboard-kpi">
+          Dashboard KPI
+        </Link>
+      ),
+    },
+    {
       key: 'about',
       label: <Link to={'/about'}>{translate('about')}</Link>,
       icon: <ReconciliationOutlined />,
     },
   ];
+
+  const menuRoles = {
+    customer: ['sales'],
+    quote: ['sales'],
+    contract: ['sales'],
+    invoice: ['finance'],
+    payment: ['finance'],
+    project: ['project_manager'],
+    timesheet: ['expert'],
+    expense: ['project_team'],
+    'expense-review': ['expense_approver'],
+    'timesheet-review': ['project_manager'],
+    'change-control': ['project_manager', 'management'],
+    'dashboard-kpi': ['project_manager', 'management', 'finance'],
+  };
+
+  const ownerMenus = [
+  'masterData',
+  'userAccount',
+  'expertMaster',
+  'paymentMode',
+  'taxes',
+  'generalSettings',
+  ];
+
+  const visibleItems = items.filter((item) => {
+    if (item.key === 'about') {
+      return true;
+    }
+
+    if (ownerMenus.includes(item.key)) {
+      return isOwner;
+    }
+
+  const permittedRoles = menuRoles[item.key];
+
+    return permittedRoles
+      ? permittedRoles.some((role) => businessRoles.includes(role))
+      : false;
+  });
 
   useEffect(() => {
     if (location)
@@ -166,7 +287,7 @@ function Sidebar({ collapsible, isMobile = false }) {
         )}
       </div>
       <Menu
-        items={items}
+        items={visibleItems}
         mode="inline"
         theme={'light'}
         selectedKeys={[currentPath]}

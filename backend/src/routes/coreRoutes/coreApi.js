@@ -1,8 +1,24 @@
 const express = require('express');
 
+const requireOwner = require('@/middlewares/requireOwner');
+
+const createAccount = require(
+  '@/controllers/coreControllers/adminController/createAccount'
+);
+
+const listAccounts = require(
+  '@/controllers/coreControllers/adminController/listAccounts'
+);
+
 const { catchErrors } = require('@/handlers/errorHandlers');
 
+const requireOwnerForWrite = require(
+  '@/middlewares/requireOwnerForWrite'
+);
+
 const router = express.Router();
+
+router.use('/setting', requireOwnerForWrite);
 
 const adminController = require('@/controllers/coreControllers/adminController');
 const settingController = require('@/controllers/coreControllers/settingController');
@@ -11,9 +27,13 @@ const { singleStorageUpload } = require('@/middlewares/uploadMiddleware');
 
 // //_______________________________ Admin management_______________________________
 
-router.route('/admin/read/:id').get(catchErrors(adminController.read));
+router
+  .route('/admin/read/:id')
+  .get(requireOwner, catchErrors(adminController.read));
 
-router.route('/admin/password-update/:id').patch(catchErrors(adminController.updatePassword));
+router
+  .route('/admin/password-update/:id')
+  .patch(requireOwner, catchErrors(adminController.updatePassword));
 
 //_______________________________ Admin Profile _______________________________
 
@@ -51,4 +71,11 @@ router
     catchErrors(settingController.updateBySettingKey)
   );
 router.route('/setting/updateManySetting').patch(catchErrors(settingController.updateManySetting));
+router
+  .route('/admin/create')
+  .post(requireOwner, catchErrors(createAccount));
+
+router
+  .route('/admin/list')
+  .get(requireOwner, catchErrors(listAccounts));
 module.exports = router;

@@ -1,7 +1,10 @@
 import dayjs from 'dayjs';
-import { Tag } from 'antd';
+import { Button, Tag } from 'antd';
+import { useNavigate } from 'react-router-dom';
 import useLanguage from '@/locale/useLanguage';
 import { tagColor } from '@/utils/statusTagColor';
+
+import isInvoiceOverdue from '@/utils/isInvoiceOverdue';
 
 import { useMoney, useDate } from '@/settings';
 import InvoiceDataTableModule from '@/modules/InvoiceModule/InvoiceDataTableModule';
@@ -9,6 +12,7 @@ import InvoiceDataTableModule from '@/modules/InvoiceModule/InvoiceDataTableModu
 export default function Invoice() {
   const translate = useLanguage();
   const { dateFormat } = useDate();
+  const navigate = useNavigate();
   const entity = 'invoice';
   const { moneyFormatter } = useMoney();
 
@@ -37,9 +41,16 @@ export default function Invoice() {
     {
       title: translate('expired Date'),
       dataIndex: 'expiredDate',
-      render: (date) => {
-        return dayjs(date).format(dateFormat);
-      },
+      render: (date, invoice) => (
+       <span>
+         {date ? dayjs(date).format(dateFormat) : '—'}
+         {isInvoiceOverdue(invoice) && (
+           <Tag color="error" style={{ marginInlineStart: 8 }}>
+             {translate('overdue')}
+           </Tag>
+         )}
+       </span>
+      ),
     },
     {
       title: translate('Total'),
@@ -101,5 +112,17 @@ export default function Invoice() {
     deleteModalLabels,
   };
 
-  return <InvoiceDataTableModule config={config} />;
+  return (
+  <>
+    <Button
+      type="primary"
+      style={{ marginBottom: 16 }}
+      onClick={() => navigate('/invoice/billing')}
+    >
+      Penagihan Milestone
+    </Button>
+
+    <InvoiceDataTableModule config={config} />
+  </>
+);
 }
